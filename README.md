@@ -200,7 +200,7 @@ Example student:
 
 ### C. Test a reservation and loan
 
-1. Log in as the student.
+1. Log in as the student and change the initial password as described above.
 2. Call `GET /equipment-units` and choose a unit with status `available`.
 3. Call `POST /reservations` with `unit_id`, `pickup_window_start`, `pickup_window_end` and `planned_return_at` as ISO date/time values. A student does not send `student_id`; the backend finds the student's profile.
 4. The reservation should have status `pending`. The unit remains available.
