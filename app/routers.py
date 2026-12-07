@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import allow_roles, current_user
+from app.dependencies import allow_roles, current_user, password_user
 from app.models import (
     AuditLog, EquipmentCategory, EquipmentType, EquipmentUnit, Fine, Laboratory,
     Loan, Manager, MaintenanceTechnician, LaboratoryTechnician, RepairTicket,
@@ -44,7 +44,7 @@ def login(data: Login, db: Session = Depends(get_db)):
 
 
 @router.get("/auth/me")
-def me(user: User = Depends(current_user)):
+def me(user: User = Depends(password_user)):
     return {"user_id": user.user_id, "email": user.email, "role": user.role,
             "must_change_password": user.must_change_password}
 
@@ -68,7 +68,7 @@ def profile(db: Session = Depends(get_db), user: User = Depends(current_user)):
 
 @router.post("/auth/change-password")
 def change_password(data: PasswordChange, db: Session = Depends(get_db),
-                    user: User = Depends(current_user)):
+                    user: User = Depends(password_user)):
     if not verify_password(data.old_password, user.password_hash):
         raise HTTPException(400, "Current password is incorrect")
     user.password_hash = hash_password(data.new_password)
