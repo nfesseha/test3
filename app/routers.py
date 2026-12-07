@@ -16,7 +16,7 @@ from app.models import (
 from app.schemas import (
     CategoryCreate, EquipmentTypeCreate, EquipmentUnitCreate, FineCreate,
     LaboratoryCreate, Login, PasswordChange, RepairCreate, ReservationCreate,
-    RestockCreate, ReturnInput, StudyProgramCreate, UserCreate,
+    RestockCreate, ReturnInput, StudyProgramCreate, UserCreate, UserUpdate,
 )
 from app.security import create_token, hash_password, verify_password
 
