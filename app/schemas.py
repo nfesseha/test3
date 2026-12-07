@@ -1,0 +1,92 @@
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+
+class ORMModel(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class Login(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str = Field(min_length=8)
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+    role: Literal["manager", "laboratory_technician", "maintenance_technician", "student"]
+    first_name: str
+    last_name: str
+    employee_or_matriculation_number: str | None = None
+    laboratory_id: int | None = None
+    study_program_id: int | None = None
+
+
+class CategoryCreate(BaseModel):
+    name: str
+
+
+class LaboratoryCreate(BaseModel):
+    name: str
+    location: str | None = None
+
+
+class StudyProgramCreate(BaseModel):
+    name: str
+    degree_level: Literal["bachelor", "master"]
+
+
+class EquipmentTypeCreate(BaseModel):
+    category_id: int
+    name: str
+    manufacturer: str | None = None
+    model_number: str
+    description: str | None = None
+    specs: str | None = None
+    default_loan_days: int = 7
+    requires_training: bool = False
+
+
+class EquipmentUnitCreate(BaseModel):
+    type_id: int
+    laboratory_id: int
+    storage_location: str | None = None
+
+
+class ReservationCreate(BaseModel):
+    unit_id: int
+    student_id: int | None = None
+    pickup_window_start: datetime
+    pickup_window_end: datetime
+    planned_return_at: datetime
+
+
+class FineCreate(BaseModel):
+    loan_id: int
+    type: Literal["late_return", "damage"]
+    amount: float = Field(gt=0)
+    reason: str | None = None
+
+
+class RepairCreate(BaseModel):
+    unit_id: int
+    loan_id: int | None = None
+    damage_description: str
+
+
+class RestockCreate(BaseModel):
+    type_id: int
+    requested_quantity: int = Field(gt=0)
+    note: str | None = None
+
+
+class ReturnInput(BaseModel):
+    return_condition: Literal["good", "damaged"]
+    notes: str | None = None
