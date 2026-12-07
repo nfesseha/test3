@@ -144,7 +144,7 @@ All endpoints except login and the root require a bearer token.
 | GET/POST | `/equipment-units` | Signed-in / Manager |
 | PATCH | `/equipment-units/{id}/retire` | Manager |
 | GET/POST | `/reservations` | Role-dependent |
-| PATCH | `/reservations/{id}/decision?decision=approved` | Manager / Lab technician |
+| PATCH | `/reservations/{id}/decision?decision=approved` | Lab technician |
 | DELETE | `/reservations/{id}` | Owner / Manager / Lab technician |
 | GET | `/loans` | Student sees own; Manager / Lab technician see all |
 | POST | `/loans/issue/{reservation_id}` | Manager / Lab technician |
