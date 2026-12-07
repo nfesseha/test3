@@ -433,7 +433,8 @@ def pay_fine(fine_id: int, db: Session = Depends(get_db),
              actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
     item = db.get(Fine, fine_id)
     if not item: raise HTTPException(404, "Fine not found")
-    item.paid_at = datetime.now(timezone.utc); db.commit(); return item
+    item.paid_at = datetime.now(timezone.utc)
+    log(db, actor, "mark_paid", "fine", fine_id); db.commit(); return item
 
 
 @router.patch("/fines/{fine_id}/waive")
@@ -470,7 +471,7 @@ def mark_repaired(ticket_id: int, db: Session = Depends(get_db),
     item = db.get(RepairTicket, ticket_id)
     if not item or item.status != "pending": raise HTTPException(404, "Pending repair not found")
     item.status = "repaired"; item.repaired_by_user_id = actor.user_id; item.repaired_at = datetime.now(timezone.utc)
-    db.commit(); return item
+    log(db, actor, "mark_repaired", "repair_ticket", ticket_id); db.commit(); return item
 
 
 @router.patch("/repair-tickets/{ticket_id}/approve")
@@ -481,7 +482,7 @@ def approve_repair(ticket_id: int, db: Session = Depends(get_db),
     item.status = "approved"; item.repair_approved_by_user_id = actor.user_id
     item.repair_approved_at = datetime.now(timezone.utc); item.resolved_at = datetime.now(timezone.utc)
     db.get(EquipmentUnit, item.unit_id).status = "available"
-    db.commit(); return item
+    log(db, actor, "approve_repair", "repair_ticket", ticket_id); db.commit(); return item
 
 
 @router.patch("/repair-tickets/{ticket_id}/propose-unrepairable")
@@ -490,7 +491,8 @@ def propose_unrepairable(ticket_id: int, db: Session = Depends(get_db),
     item = db.get(RepairTicket, ticket_id)
     if not item or item.status not in ("pending", "repaired"): raise HTTPException(400, "Ticket cannot be changed")
     item.status = "unrepairable_proposed"; item.unrepairable_proposed_by_user_id = actor.user_id
-    item.unrepairable_proposed_at = datetime.now(timezone.utc); db.commit(); return item
+    item.unrepairable_proposed_at = datetime.now(timezone.utc)
+    log(db, actor, "propose_unrepairable", "repair_ticket", ticket_id); db.commit(); return item
 
 
 @router.patch("/repair-tickets/{ticket_id}/confirm-unrepairable")
@@ -502,7 +504,7 @@ def confirm_unrepairable(ticket_id: int, db: Session = Depends(get_db),
     item.unrepairable_confirmed_at = datetime.now(timezone.utc); item.resolved_at = datetime.now(timezone.utc)
     unit = db.get(EquipmentUnit, item.unit_id); unit.status = "out_of_service"
     unit.deleted_at = datetime.now(timezone.utc)
-    db.commit(); return item
+    log(db, actor, "confirm_unrepairable", "repair_ticket", ticket_id); db.commit(); return item
 
 
 @router.post("/restock-requests")
@@ -510,7 +512,8 @@ def request_restock(data: RestockCreate, db: Session = Depends(get_db),
                     actor: User = Depends(allow_roles("laboratory_technician"))):
     if not db.get(EquipmentType, data.type_id): raise HTTPException(404, "Equipment type not found")
     item = RestockRequest(**data.model_dump(), requested_by_user_id=actor.user_id)
-    db.add(item); db.commit(); db.refresh(item); return item
+    db.add(item); db.flush(); log(db, actor, "create", "restock_request", item.restock_request_id)
+    db.commit(); db.refresh(item); return item
 
 
 @router.get("/restock-requests")
@@ -526,7 +529,7 @@ def decide_restock(request_id: int, decision: str, db: Session = Depends(get_db)
     if not item or item.status != "proposed": raise HTTPException(404, "Proposed request not found")
     if decision not in ("approved", "rejected"): raise HTTPException(400, "Decision must be approved or rejected")
     item.status = decision; item.decided_by_user_id = actor.user_id; item.decided_at = datetime.now(timezone.utc)
-    db.commit(); return item
+    log(db, actor, decision, "restock_request", request_id); db.commit(); return item
 
 
 @router.get("/audit-logs")
