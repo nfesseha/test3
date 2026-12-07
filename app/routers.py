@@ -260,6 +260,16 @@ def update_equipment_type(type_id: int, data: EquipmentTypeCreate, db: Session =
     return item
 
 
+@router.patch("/equipment-types/{type_id}/deactivate")
+def deactivate_equipment_type(type_id: int, db: Session = Depends(get_db),
+                              actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentType, type_id)
+    if not item: raise HTTPException(404, "Equipment type not found")
+    item.is_active = False
+    log(db, actor, "deactivate", "equipment_type", type_id); db.commit()
+    return {"message": "Equipment type deactivated"}
+
+
 @router.get("/equipment-types")
 def equipment_types(db: Session = Depends(get_db), _=Depends(current_user)):
     return db.scalars(select(EquipmentType).where(EquipmentType.is_active.is_(True))).all()
