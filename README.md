@@ -132,16 +132,16 @@ All endpoints except login and the root require a bearer token.
 | Method | Endpoint | Who can use it |
 |---|---|---|
 | POST | `/auth/login` | Everyone |
-| GET | `/auth/me` | Signed-in users |
+| GET | `/auth/me` | Signed-in users, including first-login password change |\n| GET | `/profile` | Signed-in users after changing password |
 | POST | `/auth/change-password` | Signed-in users |
 | GET/POST | `/users` | Manager |
-| PATCH | `/users/{id}/deactivate` | Manager |
+| PATCH | `/users/{id}` | Manager |\n| PATCH | `/users/{id}/deactivate` | Manager |
 | POST | `/users/{id}/reset-password` | Manager |
-| GET/POST | `/categories` | Signed-in / Manager |
-| GET/POST | `/laboratories` | Signed-in / Manager |
-| GET/POST | `/study-programs` | Signed-in / Manager |
-| GET/POST | `/equipment-types` | Signed-in / Manager |
-| GET/POST | `/equipment-units` | Signed-in / Manager |
+| GET/POST | `/categories` | Signed-in / Manager |\n| PATCH | `/categories/{id}` | Manager |
+| GET/POST | `/laboratories` | Signed-in / Manager |\n| PATCH | `/laboratories/{id}` | Manager |
+| GET/POST | `/study-programs` | Signed-in / Manager |\n| PATCH | `/study-programs/{id}` | Manager |
+| GET/POST | `/equipment-types` | Signed-in / Manager |\n| PATCH | `/equipment-types/{id}` | Manager |
+| GET/POST | `/equipment-units` | Signed-in / Manager |\n| PATCH | `/equipment-units/{id}` | Manager |
 | PATCH | `/equipment-units/{id}/retire` | Manager |
 | GET/POST | `/reservations` | Role-dependent |
 | PATCH | `/reservations/{id}/decision?decision=approved` | Lab technician |
