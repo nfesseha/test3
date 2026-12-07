@@ -11,7 +11,6 @@ dependencies = [
     "pwdlib[argon2]>=0.2",
     "pyjwt>=2.9",
     "python-dotenv>=1.0",
-    "python-multipart>=0.0.9",
 ]
 
 [dependency-groups]
