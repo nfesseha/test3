@@ -68,6 +68,11 @@ class EquipmentUnitCreate(BaseModel):
     storage_location: str | None = None
 
 
+class EquipmentUnitUpdate(BaseModel):
+    storage_location: str | None = None
+    condition: Literal["new", "good", "worn"] | None = None
+
+
 class ReservationCreate(BaseModel):
     unit_id: int
     student_id: int | None = None
