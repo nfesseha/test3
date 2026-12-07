@@ -9,7 +9,7 @@ from app.security import read_token
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
-def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def password_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     try:
         user_id = read_token(token)
     except ValueError:
@@ -17,6 +17,12 @@ def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_
     user = db.get(User, user_id)
     if not user or not user.is_active:
         raise HTTPException(status_code=401, detail="User is inactive or does not exist")
+    return user
+
+
+def current_user(user: User = Depends(password_user)):
+    if user.must_change_password:
+        raise HTTPException(status_code=403, detail="Change your password before using the system")
     return user
 
 
