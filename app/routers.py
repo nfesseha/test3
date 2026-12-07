@@ -337,7 +337,7 @@ def list_reservations(db: Session = Depends(get_db), actor: User = Depends(curre
 
 @router.patch("/reservations/{reservation_id}/decision")
 def decide_reservation(reservation_id: int, decision: str, db: Session = Depends(get_db),
-                       actor: User = Depends(allow_roles("manager", "laboratory_technician"))):
+                       actor: User = Depends(allow_roles("laboratory_technician"))):
     item = db.get(Reservation, reservation_id)
     if not item or item.status != "pending": raise HTTPException(404, "Pending reservation not found")
     unit = db.get(EquipmentUnit, item.unit_id)
@@ -359,6 +359,8 @@ def cancel_reservation(reservation_id: int, db: Session = Depends(get_db), actor
         raise HTTPException(403, "You can only cancel your own reservation")
     if actor.role not in ("student", "manager", "laboratory_technician"):
         raise HTTPException(403, "You cannot cancel reservations")
+    if actor.role == "student" and item.status != "pending":
+        raise HTTPException(400, "Students can only cancel pending requests")
     if item.status not in ("pending", "approved"): raise HTTPException(400, "Reservation cannot be cancelled")
     item.status = "cancelled"; item.cancelled_at = datetime.now(timezone.utc)
     unit = db.get(EquipmentUnit, item.unit_id)
