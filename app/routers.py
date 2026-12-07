@@ -1,4 +1,5 @@
 import json
+import secrets
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -46,6 +47,23 @@ def login(data: Login, db: Session = Depends(get_db)):
 def me(user: User = Depends(current_user)):
     return {"user_id": user.user_id, "email": user.email, "role": user.role,
             "must_change_password": user.must_change_password}
+
+
+@router.get("/profile")
+def profile(db: Session = Depends(get_db), user: User = Depends(current_user)):
+    result = {"user_id": user.user_id, "email": user.email, "role": user.role}
+    tables = {
+        "student": Student,
+        "laboratory_technician": LaboratoryTechnician,
+        "maintenance_technician": MaintenanceTechnician,
+        "manager": Manager,
+    }
+    table = tables.get(user.role)
+    if table:
+        item = db.scalar(select(table).where(table.user_id == user.user_id))
+        if item:
+            result["details"] = {key: value for key, value in item.__dict__.items() if not key.startswith("_")}
+    return result
 
 
 @router.post("/auth/change-password")
@@ -123,7 +141,7 @@ def reset_password(user_id: int, db: Session = Depends(get_db),
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(404, "User not found")
-    temporary_password = "ChangeMe123!"
+    temporary_password = secrets.token_urlsafe(12)
     user.password_hash = hash_password(temporary_password)
     user.must_change_password = True
     log(db, actor, "reset_password", "user", user_id)
