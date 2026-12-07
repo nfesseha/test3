@@ -140,7 +140,7 @@ All endpoints except login and the root require a bearer token.
 | GET/POST | `/categories` | Signed-in / Manager |\n| PATCH | `/categories/{id}` | Manager |
 | GET/POST | `/laboratories` | Signed-in / Manager |\n| PATCH | `/laboratories/{id}` | Manager |
 | GET/POST | `/study-programs` | Signed-in / Manager |\n| PATCH | `/study-programs/{id}` | Manager |
-| GET/POST | `/equipment-types` | Signed-in / Manager |\n| PATCH | `/equipment-types/{id}` | Manager |
+| GET/POST | `/equipment-types` | Signed-in / Manager |\n| PATCH | `/equipment-types/{id}` | Manager |\n| PATCH | `/equipment-types/{id}/deactivate` | Manager |
 | GET/POST | `/equipment-units` | Signed-in / Manager |\n| PATCH | `/equipment-units/{id}` | Manager |
 | PATCH | `/equipment-units/{id}/retire` | Manager |
 | GET/POST | `/reservations` | Role-dependent |
