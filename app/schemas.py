@@ -1,11 +1,7 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
-
-class ORMModel(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+from pydantic import BaseModel, EmailStr, Field
 
 
 class Login(BaseModel):
@@ -57,7 +53,7 @@ class EquipmentTypeCreate(BaseModel):
     manufacturer: str | None = None
     model_number: str
     description: str | None = None
-    specs: str | None = None
+    specs: dict[str, Any] | None = None
     default_loan_days: int = 7
     requires_training: bool = False
 
