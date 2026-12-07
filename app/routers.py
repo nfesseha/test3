@@ -316,6 +316,9 @@ def create_reservation(data: ReservationCreate, db: Session = Depends(get_db), a
     unit = db.get(EquipmentUnit, data.unit_id)
     if not unit or unit.deleted_at or unit.status != "available":
         raise HTTPException(409, "Equipment is not available")
+    equipment_type = db.get(EquipmentType, unit.type_id)
+    if not equipment_type or not equipment_type.is_active:
+        raise HTTPException(409, "This equipment type is inactive")
     if actor.role == "student":
         profile = student_profile(db, actor.user_id)
         if not profile: raise HTTPException(400, "Student profile is missing")
