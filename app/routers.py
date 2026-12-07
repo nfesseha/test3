@@ -1,4 +1,3 @@
-import json
 import secrets
 from datetime import datetime, timezone
 
@@ -25,7 +24,7 @@ router = APIRouter()
 
 def log(db, user, action, entity, entity_id, details=None):
     db.add(AuditLog(actor_user_id=user.user_id, action=action, entity=entity,
-                    entity_id=str(entity_id), details=json.dumps(details or {})))
+                    entity_id=str(entity_id), details=details or {}))
 
 
 def student_profile(db, user_id):
