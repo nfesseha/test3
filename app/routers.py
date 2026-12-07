@@ -121,6 +121,34 @@ def list_users(db: Session = Depends(get_db), _=Depends(allow_roles("manager")))
     return db.scalars(select(User)).all()
 
 
+@router.patch("/users/{user_id}")
+def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db),
+                actor: User = Depends(allow_roles("manager"))):
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(404, "User not found")
+    changes = data.model_dump(exclude_unset=True)
+    if "email" in changes:
+        other = db.scalar(select(User).where(User.email == changes["email"], User.user_id != user_id))
+        if other:
+            raise HTTPException(409, "Email already exists")
+        user.email = changes["email"]
+    table = {"student": Student, "laboratory_technician": LaboratoryTechnician,
+             "maintenance_technician": MaintenanceTechnician, "manager": Manager}.get(user.role)
+    profile = db.scalar(select(table).where(table.user_id == user_id)) if table else None
+    if profile:
+        for field in ("first_name", "last_name"):
+            if field in changes:
+                setattr(profile, field, changes[field])
+        if user.role == "student" and "study_program_id" in changes:
+            profile.study_program_id = changes["study_program_id"]
+        if user.role in ("laboratory_technician", "maintenance_technician") and "laboratory_id" in changes:
+            profile.laboratory_id = changes["laboratory_id"]
+    log(db, actor, "update", "user", user_id, changes)
+    db.commit()
+    return {"message": "User updated"}
+
+
 @router.patch("/users/{user_id}/deactivate")
 def deactivate_user(user_id: int, db: Session = Depends(get_db),
                     actor: User = Depends(allow_roles("manager"))):
@@ -156,6 +184,16 @@ def create_category(data: CategoryCreate, db: Session = Depends(get_db), actor: 
     return item
 
 
+@router.patch("/categories/{category_id}")
+def update_category(category_id: int, data: CategoryCreate, db: Session = Depends(get_db),
+                    actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentCategory, category_id)
+    if not item: raise HTTPException(404, "Category not found")
+    item.name = data.name
+    log(db, actor, "update", "category", category_id); db.commit()
+    return item
+
+
 @router.get("/categories")
 def categories(db: Session = Depends(get_db), _=Depends(current_user)):
     return db.scalars(select(EquipmentCategory)).all()
@@ -165,6 +203,16 @@ def categories(db: Session = Depends(get_db), _=Depends(current_user)):
 def create_laboratory(data: LaboratoryCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
     item = Laboratory(**data.model_dump()); db.add(item); db.flush()
     log(db, actor, "create", "laboratory", item.laboratory_id); db.commit(); return item
+
+
+@router.patch("/laboratories/{laboratory_id}")
+def update_laboratory(laboratory_id: int, data: LaboratoryCreate, db: Session = Depends(get_db),
+                      actor: User = Depends(allow_roles("manager"))):
+    item = db.get(Laboratory, laboratory_id)
+    if not item: raise HTTPException(404, "Laboratory not found")
+    item.name = data.name; item.location = data.location
+    log(db, actor, "update", "laboratory", laboratory_id); db.commit()
+    return item
 
 
 @router.get("/laboratories")
@@ -178,6 +226,16 @@ def create_study_program(data: StudyProgramCreate, db: Session = Depends(get_db)
     log(db, actor, "create", "study_program", item.study_program_id); db.commit(); return item
 
 
+@router.patch("/study-programs/{program_id}")
+def update_study_program(program_id: int, data: StudyProgramCreate, db: Session = Depends(get_db),
+                         actor: User = Depends(allow_roles("manager"))):
+    item = db.get(StudyProgram, program_id)
+    if not item: raise HTTPException(404, "Study program not found")
+    item.name = data.name; item.degree_level = data.degree_level
+    log(db, actor, "update", "study_program", program_id); db.commit()
+    return item
+
+
 @router.get("/study-programs")
 def study_programs(db: Session = Depends(get_db), _=Depends(current_user)):
     return db.scalars(select(StudyProgram)).all()
@@ -187,6 +245,17 @@ def study_programs(db: Session = Depends(get_db), _=Depends(current_user)):
 def create_equipment_type(data: EquipmentTypeCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
     item = EquipmentType(**data.model_dump()); db.add(item); db.flush()
     log(db, actor, "create", "equipment_type", item.type_id); db.commit(); return item
+
+
+@router.patch("/equipment-types/{type_id}")
+def update_equipment_type(type_id: int, data: EquipmentTypeCreate, db: Session = Depends(get_db),
+                          actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentType, type_id)
+    if not item: raise HTTPException(404, "Equipment type not found")
+    for key, value in data.model_dump().items():
+        setattr(item, key, value)
+    log(db, actor, "update", "equipment_type", type_id); db.commit()
+    return item
 
 
 @router.get("/equipment-types")
