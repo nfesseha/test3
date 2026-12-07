@@ -32,7 +32,7 @@ class StudyProgram(Base):
 class Laboratory(Base):
     __tablename__ = "laboratories"
     laboratory_id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String, unique=True)
+    name: Mapped[str] = mapped_column(String)
     location: Mapped[str | None] = mapped_column(String)
 
 
