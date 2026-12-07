@@ -31,6 +31,12 @@ def student_profile(db, user_id):
     return db.scalar(select(Student).where(Student.user_id == user_id))
 
 
+def ensure_unique_name(db, model, name, id_field, current_id=None, detail="Name already exists"):
+    existing = db.scalar(select(model).where(model.name == name))
+    if existing and getattr(existing, id_field) != current_id:
+        raise HTTPException(409, detail)
+
+
 @router.post("/auth/login")
 def login(data: Login, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == data.email))
@@ -181,6 +187,7 @@ def reset_password(user_id: int, db: Session = Depends(get_db),
 
 @router.post("/categories")
 def create_category(data: CategoryCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    ensure_unique_name(db, EquipmentCategory, data.name, "category_id", detail="Category already exists")
     item = EquipmentCategory(name=data.name)
     db.add(item); db.flush(); log(db, actor, "create", "category", item.category_id); db.commit()
     return item
@@ -191,6 +198,7 @@ def update_category(category_id: int, data: CategoryCreate, db: Session = Depend
                     actor: User = Depends(allow_roles("manager"))):
     item = db.get(EquipmentCategory, category_id)
     if not item: raise HTTPException(404, "Category not found")
+    ensure_unique_name(db, EquipmentCategory, data.name, "category_id", category_id, "Category already exists")
     item.name = data.name
     log(db, actor, "update", "category", category_id); db.commit()
     return item
@@ -203,6 +211,7 @@ def categories(db: Session = Depends(get_db), _=Depends(current_user)):
 
 @router.post("/laboratories")
 def create_laboratory(data: LaboratoryCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    ensure_unique_name(db, Laboratory, data.name, "laboratory_id", detail="Laboratory already exists")
     item = Laboratory(**data.model_dump()); db.add(item); db.flush()
     log(db, actor, "create", "laboratory", item.laboratory_id); db.commit(); return item
 
@@ -212,6 +221,7 @@ def update_laboratory(laboratory_id: int, data: LaboratoryCreate, db: Session = 
                       actor: User = Depends(allow_roles("manager"))):
     item = db.get(Laboratory, laboratory_id)
     if not item: raise HTTPException(404, "Laboratory not found")
+    ensure_unique_name(db, Laboratory, data.name, "laboratory_id", laboratory_id, "Laboratory already exists")
     item.name = data.name; item.location = data.location
     log(db, actor, "update", "laboratory", laboratory_id); db.commit()
     return item
@@ -224,6 +234,7 @@ def laboratories(db: Session = Depends(get_db), _=Depends(current_user)):
 
 @router.post("/study-programs")
 def create_study_program(data: StudyProgramCreate, db: Session = Depends(get_db), actor: User = Depends(allow_roles("manager"))):
+    ensure_unique_name(db, StudyProgram, data.name, "study_program_id", detail="Study program already exists")
     item = StudyProgram(**data.model_dump()); db.add(item); db.flush()
     log(db, actor, "create", "study_program", item.study_program_id); db.commit(); return item
 
@@ -233,6 +244,7 @@ def update_study_program(program_id: int, data: StudyProgramCreate, db: Session 
                          actor: User = Depends(allow_roles("manager"))):
     item = db.get(StudyProgram, program_id)
     if not item: raise HTTPException(404, "Study program not found")
+    ensure_unique_name(db, StudyProgram, data.name, "study_program_id", program_id, "Study program already exists")
     item.name = data.name; item.degree_level = data.degree_level
     log(db, actor, "update", "study_program", program_id); db.commit()
     return item
