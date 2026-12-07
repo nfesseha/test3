@@ -29,6 +29,14 @@ class UserCreate(BaseModel):
     study_program_id: int | None = None
 
 
+class UserUpdate(BaseModel):
+    email: EmailStr | None = None
+    first_name: str | None = None
+    last_name: str | None = None
+    study_program_id: int | None = None
+    laboratory_id: int | None = None
+
+
 class CategoryCreate(BaseModel):
     name: str
 
