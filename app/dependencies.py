@@ -1,17 +1,17 @@
 from fastapi import Depends, HTTPException
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
 from app.security import read_token
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+bearer = HTTPBearer()
 
 
-def password_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def password_user(credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)):
     try:
-        user_id = read_token(token)
+        user_id = read_token(credentials.credentials)
     except ValueError:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
     user = db.get(User, user_id)
