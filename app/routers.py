@@ -118,7 +118,10 @@ def create_user(data: UserCreate, db: Session = Depends(get_db),
 
 @router.get("/users")
 def list_users(db: Session = Depends(get_db), _=Depends(allow_roles("manager"))):
-    return db.scalars(select(User)).all()
+    users = db.scalars(select(User)).all()
+    return [{"user_id": user.user_id, "email": user.email, "role": user.role,
+             "is_active": user.is_active, "must_change_password": user.must_change_password,
+             "last_login_at": user.last_login_at} for user in users]
 
 
 @router.patch("/users/{user_id}")
