@@ -132,16 +132,24 @@ All endpoints except login and the root require a bearer token.
 | Method | Endpoint | Who can use it |
 |---|---|---|
 | POST | `/auth/login` | Everyone |
-| GET | `/auth/me` | Signed-in users, including first-login password change |\n| GET | `/profile` | Signed-in users after changing password |
+| GET | `/auth/me` | Signed-in users, including first-login password change |
+| GET | `/profile` | Signed-in users after changing password |
 | POST | `/auth/change-password` | Signed-in users |
 | GET/POST | `/users` | Manager |
-| PATCH | `/users/{id}` | Manager |\n| PATCH | `/users/{id}/deactivate` | Manager |
+| PATCH | `/users/{id}` | Manager |
+| PATCH | `/users/{id}/deactivate` | Manager |
 | POST | `/users/{id}/reset-password` | Manager |
-| GET/POST | `/categories` | Signed-in / Manager |\n| PATCH | `/categories/{id}` | Manager |
-| GET/POST | `/laboratories` | Signed-in / Manager |\n| PATCH | `/laboratories/{id}` | Manager |
-| GET/POST | `/study-programs` | Signed-in / Manager |\n| PATCH | `/study-programs/{id}` | Manager |
-| GET/POST | `/equipment-types` | Signed-in / Manager |\n| PATCH | `/equipment-types/{id}` | Manager |\n| PATCH | `/equipment-types/{id}/deactivate` | Manager |
-| GET/POST | `/equipment-units` | Signed-in / Manager |\n| PATCH | `/equipment-units/{id}` | Manager |
+| GET/POST | `/categories` | Signed-in / Manager |
+| PATCH | `/categories/{id}` | Manager |
+| GET/POST | `/laboratories` | Signed-in / Manager |
+| PATCH | `/laboratories/{id}` | Manager |
+| GET/POST | `/study-programs` | Signed-in / Manager |
+| PATCH | `/study-programs/{id}` | Manager |
+| GET/POST | `/equipment-types` | Signed-in / Manager |
+| PATCH | `/equipment-types/{id}` | Manager |
+| PATCH | `/equipment-types/{id}/deactivate` | Manager |
+| GET/POST | `/equipment-units` | Signed-in / Manager |
+| PATCH | `/equipment-units/{id}` | Manager |
 | PATCH | `/equipment-units/{id}/retire` | Manager |
 | GET/POST | `/reservations` | Role-dependent |
 | PATCH | `/reservations/{id}/decision?decision=approved` | Lab technician |
@@ -198,13 +206,21 @@ Example student:
 }
 ```
 
+After creating each account, log in with its initial password and call `POST /auth/change-password`:
+
+```json
+{"old_password": "StudentPass123", "new_password": "NewStudentPass456"}
+```
+
+Use the equivalent initial and new passwords for the technician accounts. Normal API endpoints are blocked until the password has been changed.
+
 ### C. Test a reservation and loan
 
 1. Log in as the student and change the initial password as described above.
 2. Call `GET /equipment-units` and choose a unit with status `available`.
 3. Call `POST /reservations` with `unit_id`, `pickup_window_start`, `pickup_window_end` and `planned_return_at` as ISO date/time values. A student does not send `student_id`; the backend finds the student's profile.
 4. The reservation should have status `pending`. The unit remains available.
-5. Log in as a laboratory technician.
+5. Log in as a laboratory technician and change the initial password.
 6. Approve using `PATCH /reservations/{id}/decision?decision=approved`. The unit becomes `reserved`.
 7. Issue it using `POST /loans/issue/{reservation_id}`. The unit becomes `on_loan`.
 8. Return it using `POST /loans/{loan_id}/return` with `{"return_condition":"good","notes":"Returned in good condition"}`. The unit becomes available.
@@ -220,7 +236,7 @@ Fines are deliberately manual; the backend does not calculate automatic late fee
 ### E. Test damage and repair
 
 1. Return a loan with `return_condition: "damaged"`, or report damage with `POST /repair-tickets`.
-2. Log in as maintenance technician and call `PATCH /repair-tickets/{id}/repaired`.
+2. Log in as maintenance technician, change the initial password, and call `PATCH /repair-tickets/{id}/repaired`.
 3. Log in as a laboratory technician or manager and call `PATCH /repair-tickets/{id}/approve`. Equipment becomes available again.
 4. Alternatively, maintenance proposes it as unrepairable. A manager or laboratory technician confirms it, and the equipment is retired.
 
