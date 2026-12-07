@@ -1,0 +1,4 @@
+category,name,manufacturer,model_number,default_loan_days,laboratory,storage_location
+Measurement,Digital Multimeter,UNI-T,UT61E,7,Electronics Laboratory,Cabinet E1
+Measurement,Oscilloscope,Rigol,DS1054Z,7,Electronics Laboratory,Shelf E2
+Optics,Optical Bench,Thorlabs,OB-100,5,Physics Laboratory,Cabinet P1
