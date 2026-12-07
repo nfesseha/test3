@@ -14,7 +14,7 @@ from app.models import (
     Reservation, RestockRequest, Student, StudyProgram, User,
 )
 from app.schemas import (
-    CategoryCreate, EquipmentTypeCreate, EquipmentUnitCreate, FineCreate,
+    CategoryCreate, EquipmentTypeCreate, EquipmentUnitCreate, EquipmentUnitUpdate, FineCreate,
     LaboratoryCreate, Login, PasswordChange, RepairCreate, ReservationCreate,
     RestockCreate, ReturnInput, StudyProgramCreate, UserCreate, UserUpdate,
 )
@@ -127,7 +127,7 @@ def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db),
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(404, "User not found")
-    changes = data.model_dump(exclude_unset=True)
+    changes = {key: value for key, value in data.model_dump(exclude_unset=True).items() if value is not None}
     if "email" in changes:
         other = db.scalar(select(User).where(User.email == changes["email"], User.user_id != user_id))
         if other:
@@ -272,6 +272,18 @@ def create_equipment_unit(data: EquipmentUnitCreate, db: Session = Depends(get_d
 @router.get("/equipment-units")
 def equipment_units(db: Session = Depends(get_db), _=Depends(current_user)):
     return db.scalars(select(EquipmentUnit).where(EquipmentUnit.deleted_at.is_(None))).all()
+
+
+@router.patch("/equipment-units/{unit_id}")
+def update_equipment_unit(unit_id: int, data: EquipmentUnitUpdate, db: Session = Depends(get_db),
+                          actor: User = Depends(allow_roles("manager"))):
+    item = db.get(EquipmentUnit, unit_id)
+    if not item or item.deleted_at: raise HTTPException(404, "Equipment unit not found")
+    for key, value in data.model_dump(exclude_unset=True).items():
+        if value is not None:
+            setattr(item, key, value)
+    log(db, actor, "update", "equipment_unit", unit_id); db.commit()
+    return item
 
 
 @router.patch("/equipment-units/{unit_id}/retire")
