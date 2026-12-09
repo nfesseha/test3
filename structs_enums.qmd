@@ -31,10 +31,10 @@ enum Color {
 int main() {
     enum Color favorite = GREEN;
 
-    printf("%d\\n", RED);
-    printf("%d\\n", GREEN);
-    printf("%d\\n", BLUE);
-    printf("%d\\n", favorite);
+    printf("%d\n", RED);
+    printf("%d\n", GREEN);
+    printf("%d\n", BLUE);
+    printf("%d\n", favorite);
 
     return 0;
 }
@@ -72,7 +72,7 @@ enum Day {
 
 int main() {
     enum Day today = TUESDAY;
-    printf("Today: %d\\n", today);
+    printf("Today: %d\n", today);
     return 0;
 }
 ```
@@ -101,7 +101,7 @@ typedef enum {
 
 int main() {
     Boolean isReady = TRUE;
-    printf("Is ready: %d\\n", isReady);
+    printf("Is ready: %d\n", isReady);
     return 0;
 }
 ```
@@ -124,11 +124,11 @@ typedef enum {
 int main() {
     Boolean isOpen = TRUE;
 
-    printf("%d\\n", isOpen == TRUE);
-    printf("%d\\n", isOpen == FALSE);
+    printf("%d\n", isOpen == TRUE);
+    printf("%d\n", isOpen == FALSE);
 
     isOpen = FALSE;
-    printf("%d\\n", isOpen);
+    printf("%d\n", isOpen);
 
     return 0;
 }
@@ -169,10 +169,10 @@ typedef enum {
 int main() {
     Level currentLevel = HIGH;
 
-    printf("LOW: %d\\n", LOW);
-    printf("MEDIUM: %d\\n", MEDIUM);
-    printf("HIGH: %d\\n", HIGH);
-    printf("Current: %d\\n", currentLevel);
+    printf("LOW: %d\n", LOW);
+    printf("MEDIUM: %d\n", MEDIUM);
+    printf("HIGH: %d\n", HIGH);
+    printf("Current: %d\n", currentLevel);
 
     return 0;
 }
@@ -201,9 +201,9 @@ struct Date {
 int main() {
     struct Date today = {9, 12, 2026};
 
-    printf("%d\\n", today.day);
-    printf("%d\\n", today.month);
-    printf("%d\\n", today.year);
+    printf("%d\n", today.day);
+    printf("%d\n", today.month);
+    printf("%d\n", today.year);
 
     return 0;
 }
@@ -243,9 +243,9 @@ struct Book {
 int main() {
     struct Book book1 = {"C Programming", 250, 19.99};
 
-    printf("Title: %s\\n", book1.title);
-    printf("Pages: %d\\n", book1.pages);
-    printf("Price: %.2f\\n", book1.price);
+    printf("Title: %s\n", book1.title);
+    printf("Pages: %d\n", book1.pages);
+    printf("Price: %.2f\n", book1.price);
 
     return 0;
 }
@@ -269,9 +269,9 @@ struct Product {
 int main() {
     struct Product item = {101, 5.50};
 
-    printf("%.2f\\n", item.price);
+    printf("%.2f\n", item.price);
     item.price = 7.25;
-    printf("%.2f\\n", item.price);
+    printf("%.2f\n", item.price);
 
     return 0;
 }
@@ -311,8 +311,8 @@ int main() {
     position.x = 10;
     position.y = 20;
 
-    printf("X: %d\\n", position.x);
-    printf("Y: %d\\n", position.y);
+    printf("X: %d\n", position.x);
+    printf("Y: %d\n", position.y);
 
     return 0;
 }
@@ -339,8 +339,8 @@ int main() {
 
     second.x = 10;
 
-    printf("%d %d\\n", first.x, first.y);
-    printf("%d %d\\n", second.x, second.y);
+    printf("%d %d\n", first.x, first.y);
+    printf("%d %d\n", second.x, second.y);
 
     return 0;
 }
@@ -377,8 +377,8 @@ typedef struct {
 int main() {
     Student student1 = {20, 91.5};
 
-    printf("Age: %d\\n", student1.age);
-    printf("Marks: %.2f\\n", student1.marks);
+    printf("Age: %d\n", student1.age);
+    printf("Marks: %.2f\n", student1.marks);
 
     return 0;
 }
@@ -406,8 +406,8 @@ int main() {
     Equipment item = {15};
     struct Room lab = {204};
 
-    printf("%d\\n", item.id);
-    printf("%d\\n", lab.number);
+    printf("%d\n", item.id);
+    printf("%d\n", lab.number);
 
     return 0;
 }
@@ -448,8 +448,8 @@ typedef struct {
 int main() {
     Equipment item = {25, BOOKED};
 
-    printf("ID: %d\\n", item.id);
-    printf("Status: %d\\n", item.status);
+    printf("ID: %d\n", item.id);
+    printf("Status: %d\n", item.status);
 
     return 0;
 }
@@ -492,8 +492,8 @@ typedef struct {
 int main() {
     Order order1 = {5001, SHIPPED};
 
-    printf("Order ID: %d\\n", order1.orderId);
-    printf("Status: %d\\n", order1.status);
+    printf("Order ID: %d\n", order1.orderId);
+    printf("Status: %d\n", order1.status);
 
     return 0;
 }
@@ -532,8 +532,8 @@ typedef struct {
 int main() {
     Student student1 = {"Alice", 19, {29, 10, 2005}};
 
-    printf("Name: %s\\n", student1.name);
-    printf("Date of birth: %02d-%02d-%d\\n",
+    printf("Name: %s\n", student1.name);
+    printf("Date of birth: %02d-%02d-%d\n",
            student1.dob.day,
            student1.dob.month,
            student1.dob.year);
@@ -568,8 +568,8 @@ int main() {
 
     student1.dob.year = 2005;
 
-    printf("%s\\n", student1.name);
-    printf("%d\\n", student1.dob.year);
+    printf("%s\n", student1.name);
+    printf("%d\n", student1.dob.year);
 
     return 0;
 }
@@ -608,9 +608,9 @@ int main() {
         {3, 75}
     };
 
-    printf("%d\\n", students[0].marks);
-    printf("%d\\n", students[1].id);
-    printf("%d\\n", students[2].marks);
+    printf("%d\n", students[0].marks);
+    printf("%d\n", students[1].id);
+    printf("%d\n", students[2].marks);
 
     return 0;
 }
@@ -654,7 +654,7 @@ int main() {
     };
 
     for (int i = 0; i < 3; i++) {
-        printf("Product %d: %.2f\\n",
+        printf("Product %d: %.2f\n",
                products[i].id,
                products[i].price);
     }
@@ -697,8 +697,8 @@ int main() {
 }
 
 void printStudent(Student s) {
-    printf("Name: %s\\n", s.name);
-    printf("Age: %d\\n", s.age);
+    printf("Name: %s\n", s.name);
+    printf("Age: %d\n", s.age);
 }
 ```
 The function parameter `Student s` receives a copy of the struct. Inside the function, its members are accessed with the dot operator.
@@ -729,8 +729,8 @@ Student createStudent(const char *name, int age);
 int main() {
     Student student1 = createStudent("Bob", 20);
 
-    printf("Name: %s\\n", student1.name);
-    printf("Age: %d\\n", student1.age);
+    printf("Name: %s\n", student1.name);
+    printf("Age: %d\n", student1.age);
 
     return 0;
 }
@@ -761,7 +761,7 @@ typedef struct {
 
 void changeBox(Box b) {
     b.number = 99;
-    printf("Inside: %d\\n", b.number);
+    printf("Inside: %d\n", b.number);
 }
 
 int main() {
@@ -769,7 +769,7 @@ int main() {
 
     changeBox(myBox);
 
-    printf("Outside: %d\\n", myBox.number);
+    printf("Outside: %d\n", myBox.number);
 
     return 0;
 }
@@ -820,7 +820,7 @@ int main() {
     };
 
     for (int i = 0; i < 2; i++) {
-        printf("ID: %d, Status: %d\\n",
+        printf("ID: %d, Status: %d\n",
                items[i].id,
                items[i].status);
     }
@@ -882,17 +882,17 @@ int main() {
 
     for (int i = 0; i < 2; i++) {
         printStudent(students[i]);
-        printf("---------------------------\\n");
+        printf("---------------------------\n");
     }
 
     return 0;
 }
 
 void printStudent(Student s) {
-    printf("Name: %s\\n", s.name);
-    printf("Age: %d\\n", s.age);
-    printf("Marks: %.2f\\n", s.marks);
-    printf("DOB: %02d-%02d-%d\\n",
+    printf("Name: %s\n", s.name);
+    printf("Age: %d\n", s.age);
+    printf("Marks: %.2f\n", s.marks);
+    printf("DOB: %02d-%02d-%d\n",
            s.dob.day,
            s.dob.month,
            s.dob.year);
