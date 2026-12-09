@@ -1,0 +1,902 @@
+---
+title: "C Structs and Enums"
+---
+
+## Description
+
+This notebook introduces **structures (`struct`)** and **enumerations (`enum`)** in C. It starts with simple output-prediction questions, then teaches students how to create, initialize, access and use them. Later exercises combine the concepts and introduce nested structs, arrays of structs, and functions that take or return a struct.
+
+## How to use the pack
+
+Work through the exercises in order. Try the **Predict the output** questions before opening the answer. For coding questions, write and run your own solution before revealing the example solution. If a solution is unclear, ask for a step-by-step explanation.
+
+# Part 1 — Enumerations (enum)
+
+An enum gives names to a set of integer values. By default, the first name has value `0`, the next has value `1`, and so on.
+
+### 1. Predict the First Enum Values
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+enum Color {
+    RED,
+    GREEN,
+    BLUE
+};
+
+int main() {
+    enum Color favorite = GREEN;
+
+    printf("%d\\n", RED);
+    printf("%d\\n", GREEN);
+    printf("%d\\n", BLUE);
+    printf("%d\\n", favorite);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+0
+1
+2
+1
+```
+The first enum value is `0`. Each name after it gets the next integer. Since `favorite` is assigned `GREEN`, it has the value `1`.
+:::
+
+### 2. Create and Use an Enum
+
+**Question:** Create an enum called `Day` with `MONDAY`, `TUESDAY`, and `WEDNESDAY`. In `main`, create a variable called `today`, assign it `TUESDAY`, and print its value.
+
+**Expected Program Output:**
+```text
+Today: 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+enum Day {
+    MONDAY,
+    TUESDAY,
+    WEDNESDAY
+};
+
+int main() {
+    enum Day today = TUESDAY;
+    printf("Today: %d\\n", today);
+    return 0;
+}
+```
+The variable declaration uses `enum Day`. The enum defines the available names; `today` is a variable that stores one of those values.
+:::
+
+### 3. Enum with typedef
+
+With `typedef`, we can give an enum type a shorter name and use that name directly.
+
+**Question:** Create an enum using `typedef` called `Boolean`, with the names `FALSE` and `TRUE`. Create a variable called `isReady`, assign it `TRUE`, and print its value.
+
+**Expected Program Output:**
+```text
+Is ready: 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef enum {
+    FALSE,
+    TRUE
+} Boolean;
+
+int main() {
+    Boolean isReady = TRUE;
+    printf("Is ready: %d\\n", isReady);
+    return 0;
+}
+```
+`Boolean` is the type name created by `typedef`. We can write `Boolean isReady` instead of `enum ... isReady`.
+:::
+
+### 4. Predict the Output — Change and Compare Enum Values
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+typedef enum {
+    FALSE,
+    TRUE
+} Boolean;
+
+int main() {
+    Boolean isOpen = TRUE;
+
+    printf("%d\\n", isOpen == TRUE);
+    printf("%d\\n", isOpen == FALSE);
+
+    isOpen = FALSE;
+    printf("%d\\n", isOpen);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+1
+0
+0
+```
+A true comparison has value `1` and a false comparison has value `0`. The final assignment changes `isOpen` to `FALSE`.
+:::
+
+### 5. Give Enum Values Names
+
+**Question:** Create an enum called `Level` with `LOW`, `MEDIUM`, and `HIGH`. Assign `LOW` the value `1`. The other values should follow automatically. Create `currentLevel` and assign it `HIGH`. Print all three values and the current level.
+
+**Expected Program Output:**
+```text
+LOW: 1
+MEDIUM: 2
+HIGH: 3
+Current: 3
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef enum {
+    LOW = 1,
+    MEDIUM,
+    HIGH
+} Level;
+
+int main() {
+    Level currentLevel = HIGH;
+
+    printf("LOW: %d\\n", LOW);
+    printf("MEDIUM: %d\\n", MEDIUM);
+    printf("HIGH: %d\\n", HIGH);
+    printf("Current: %d\\n", currentLevel);
+
+    return 0;
+}
+```
+When a value is assigned explicitly, the following names continue from that value. Therefore, `MEDIUM` is `2` and `HIGH` is `3`.
+:::
+
+# Part 2 — Structures (struct)
+
+A struct groups related variables together. Each variable inside it is called a **member**. Members can have different data types.
+
+### 6. Predict the Output — First Struct
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+struct Date {
+    int day;
+    int month;
+    int year;
+};
+
+int main() {
+    struct Date today = {9, 12, 2026};
+
+    printf("%d\\n", today.day);
+    printf("%d\\n", today.month);
+    printf("%d\\n", today.year);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+9
+12
+2026
+```
+`struct Date` defines a structure type with three members. The values in `{9, 12, 2026}` are assigned in the same order as the members were defined.
+:::
+
+### 7. Create a Struct and Display Its Members
+
+**Question:** Create a struct called `Book` with a character array called `title` (size 50), an integer called `pages`, and a double called `price`. Create one book with the values `"C Programming"`, `250`, and `19.99`. Print all three members.
+
+**Expected Program Output:**
+```text
+Title: C Programming
+Pages: 250
+Price: 19.99
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+struct Book {
+    char title[50];
+    int pages;
+    double price;
+};
+
+int main() {
+    struct Book book1 = {"C Programming", 250, 19.99};
+
+    printf("Title: %s\\n", book1.title);
+    printf("Pages: %d\\n", book1.pages);
+    printf("Price: %.2f\\n", book1.price);
+
+    return 0;
+}
+```
+Use the dot operator (`.`) to access a member: `book1.title`, `book1.pages`, or `book1.price`. The format `%.2f` prints two digits after the decimal point.
+:::
+
+### 8. Predict the Output — Change a Member
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+struct Product {
+    int id;
+    double price;
+};
+
+int main() {
+    struct Product item = {101, 5.50};
+
+    printf("%.2f\\n", item.price);
+    item.price = 7.25;
+    printf("%.2f\\n", item.price);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+5.50
+7.25
+```
+The assignment `item.price = 7.25;` changes that member, so the second print shows the new value.
+:::
+
+### 9. Declare First, Assign Members Later
+
+**Question:** Create a struct called `Point` with two integer members: `x` and `y`. Declare a variable called `position`. Then assign `x = 10` and `y = 20` using the dot operator. Print both values.
+
+**Expected Program Output:**
+```text
+X: 10
+Y: 20
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+struct Point {
+    int x;
+    int y;
+};
+
+int main() {
+    struct Point position;
+
+    position.x = 10;
+    position.y = 20;
+
+    printf("X: %d\\n", position.x);
+    printf("Y: %d\\n", position.y);
+
+    return 0;
+}
+```
+The declaration creates the struct variable. The two assignments then set its members individually.
+:::
+
+### 10. Predict the Output — Two Struct Variables
+
+**Question:** Predict the output. Do the two variables share their member values?
+
+**The Code:**
+```c
+#include <stdio.h>
+
+struct Point {
+    int x;
+    int y;
+};
+
+int main() {
+    struct Point first = {2, 4};
+    struct Point second = first;
+
+    second.x = 10;
+
+    printf("%d %d\\n", first.x, first.y);
+    printf("%d %d\\n", second.x, second.y);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+2 4
+10 4
+```
+The assignment `second = first` copies the struct's member values. Changing `second.x` does not change `first.x`.
+:::
+
+### 11. Struct with typedef
+
+**Question:** Create a struct with `typedef` called `Student`. It should have an integer member `age` and a double member `marks`. Create a student with age `20` and marks `91.5`. Print both values.
+
+**Expected Program Output:**
+```text
+Age: 20
+Marks: 91.50
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef struct {
+    int age;
+    double marks;
+} Student;
+
+int main() {
+    Student student1 = {20, 91.5};
+
+    printf("Age: %d\\n", student1.age);
+    printf("Marks: %.2f\\n", student1.marks);
+
+    return 0;
+}
+```
+`Student` is now the type name. We can declare a variable with `Student student1` instead of writing `struct Student`.
+:::
+
+### 12. Predict the Output — Struct or Typedef?
+
+**Question:** Predict the output. Notice the difference between the two struct declarations.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+typedef struct {
+    int id;
+} Equipment;
+
+struct Room {
+    int number;
+};
+
+int main() {
+    Equipment item = {15};
+    struct Room lab = {204};
+
+    printf("%d\\n", item.id);
+    printf("%d\\n", lab.number);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+15
+204
+```
+`Equipment` is a typedef name, so it is used directly. `Room` was defined without typedef, so its variable is declared using `struct Room`.
+:::
+
+# Part 3 — Combining Structs and Enums
+
+Enums can be used as struct members. This lets a struct store a value with a meaningful set of named options.
+
+### 13. Predict the Output — Enum Inside a Struct
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+typedef enum {
+    AVAILABLE,
+    BOOKED,
+    BROKEN
+} EquipmentStatus;
+
+typedef struct {
+    int id;
+    EquipmentStatus status;
+} Equipment;
+
+int main() {
+    Equipment item = {25, BOOKED};
+
+    printf("ID: %d\\n", item.id);
+    printf("Status: %d\\n", item.status);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+ID: 25
+Status: 1
+```
+The `status` member uses the enum type `EquipmentStatus`. Since `BOOKED` is the second enum name, its default integer value is `1`.
+:::
+
+### 14. Create a Struct That Uses an Enum
+
+**Question:** Create an enum called `OrderStatus` with `PENDING`, `SHIPPED`, and `DELIVERED`. Then create a typedef struct called `Order` with an integer `orderId` and an `OrderStatus` member called `status`. Create an order with ID `5001` and status `SHIPPED`. Print the ID and status value.
+
+**Expected Program Output:**
+```text
+Order ID: 5001
+Status: 1
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef enum {
+    PENDING,
+    SHIPPED,
+    DELIVERED
+} OrderStatus;
+
+typedef struct {
+    int orderId;
+    OrderStatus status;
+} Order;
+
+int main() {
+    Order order1 = {5001, SHIPPED};
+
+    printf("Order ID: %d\\n", order1.orderId);
+    printf("Status: %d\\n", order1.status);
+
+    return 0;
+}
+```
+The struct groups the order ID and its status. The enum gives the status a set of named values.
+:::
+
+### 15. Nested Structs
+
+A struct can contain another struct as one of its members. This is called a **nested struct**.
+
+**Question:** Create a struct called `Date` with `day`, `month`, and `year`. Then create a typedef struct called `Student` with a name, age, and a `Date` member called `dob`. Create one student and print the student's name and date of birth.
+
+**Expected Program Output:**
+```text
+Name: Alice
+Date of birth: 29-10-2005
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+struct Date {
+    int day;
+    int month;
+    int year;
+};
+
+typedef struct {
+    char name[50];
+    int age;
+    struct Date dob;
+} Student;
+
+int main() {
+    Student student1 = {"Alice", 19, {29, 10, 2005}};
+
+    printf("Name: %s\\n", student1.name);
+    printf("Date of birth: %02d-%02d-%d\\n",
+           student1.dob.day,
+           student1.dob.month,
+           student1.dob.year);
+
+    return 0;
+}
+```
+The member `dob` is itself a `struct Date`. Use the dot operator twice to access its members: `student1.dob.day`. The format `%02d` prints a number using at least two digits.
+:::
+
+### 16. Predict the Output — Update a Nested Member
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+struct Date {
+    int day;
+    int month;
+    int year;
+};
+
+typedef struct {
+    char name[30];
+    struct Date dob;
+} Student;
+
+int main() {
+    Student student1 = {"Bob", {15, 6, 2004}};
+
+    student1.dob.year = 2005;
+
+    printf("%s\\n", student1.name);
+    printf("%d\\n", student1.dob.year);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+Bob
+2005
+```
+The assignment changes the `year` member inside the nested `dob` struct. The student's name is unchanged.
+:::
+
+# Part 4 — Arrays of Structs
+
+An array can store multiple variables of the same struct type. Each element is a complete struct.
+
+### 17. Predict the Output — Array of Structs
+
+**Question:** Predict the output.
+
+**The Code:**
+```c
+#include <stdio.h>
+
+typedef struct {
+    int id;
+    int marks;
+} Student;
+
+int main() {
+    Student students[] = {
+        {1, 80},
+        {2, 90},
+        {3, 75}
+    };
+
+    printf("%d\\n", students[0].marks);
+    printf("%d\\n", students[1].id);
+    printf("%d\\n", students[2].marks);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+80
+2
+75
+```
+Array indexing starts at `0`. Each element is a complete `Student` struct, so we use the array index followed by the dot operator to access a member.
+:::
+
+### 18. Create and Display an Array of Structs
+
+**Question:** Create a typedef struct called `Product` with an integer `id` and a double `price`. Create an array containing three products: ID 1, price 4.50; ID 2, price 8.99; and ID 3, price 12.00. Print each product's ID and price.
+
+**Expected Program Output:**
+```text
+Product 1: 4.50
+Product 2: 8.99
+Product 3: 12.00
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef struct {
+    int id;
+    double price;
+} Product;
+
+int main() {
+    Product products[] = {
+        {1, 4.50},
+        {2, 8.99},
+        {3, 12.00}
+    };
+
+    for (int i = 0; i < 3; i++) {
+        printf("Product %d: %.2f\\n",
+               products[i].id,
+               products[i].price);
+    }
+
+    return 0;
+}
+```
+The array contains three structs. The loop visits each element, and `products[i].id` and `products[i].price` access that element's members.
+:::
+
+# Part 5 — Functions with Structs
+
+A function can take a struct as a parameter or return a struct. This is useful when we want to create or display complete records.
+
+### 19. A Function That Takes a Struct
+
+**Question:** Create a typedef struct called `Student` with `name` and `age`. Write a function called `printStudent` that takes a `Student` and prints its members. Call the function from `main`.
+
+**Expected Program Output:**
+```text
+Name: Alice
+Age: 19
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef struct {
+    char name[50];
+    int age;
+} Student;
+
+void printStudent(Student s);
+
+int main() {
+    Student student1 = {"Alice", 19};
+    printStudent(student1);
+    return 0;
+}
+
+void printStudent(Student s) {
+    printf("Name: %s\\n", s.name);
+    printf("Age: %d\\n", s.age);
+}
+```
+The function parameter `Student s` receives a copy of the struct. Inside the function, its members are accessed with the dot operator.
+:::
+
+### 20. A Function That Returns a Struct
+
+**Question:** Use the same `Student` struct. Write a function called `createStudent` that receives a name and an age, creates a student, and returns the completed struct. Call it from `main` and print the returned student's details.
+
+**Expected Program Output:**
+```text
+Name: Bob
+Age: 20
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char name[50];
+    int age;
+} Student;
+
+Student createStudent(const char *name, int age);
+
+int main() {
+    Student student1 = createStudent("Bob", 20);
+
+    printf("Name: %s\\n", student1.name);
+    printf("Age: %d\\n", student1.age);
+
+    return 0;
+}
+
+Student createStudent(const char *name, int age) {
+    Student s;
+
+    strcpy(s.name, name);
+    s.age = age;
+
+    return s;
+}
+```
+The function creates a local struct, assigns its members, and returns the complete struct. `strcpy` copies the text into the struct's character array. The example name fits in the array.
+:::
+
+### 21. Predict the Output — Function and Struct Copy
+
+**Question:** Predict the output. Does changing the parameter inside the function change the original variable?
+
+**The Code:**
+```c
+#include <stdio.h>
+
+typedef struct {
+    int number;
+} Box;
+
+void changeBox(Box b) {
+    b.number = 99;
+    printf("Inside: %d\\n", b.number);
+}
+
+int main() {
+    Box myBox = {10};
+
+    changeBox(myBox);
+
+    printf("Outside: %d\\n", myBox.number);
+
+    return 0;
+}
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+**Output:**
+```text
+Inside: 99
+Outside: 10
+```
+The function receives a copy of `myBox`. Changing the parameter changes only that copy, not the original struct in `main`.
+:::
+
+# Part 6 — Mixed Practice
+
+These final exercises combine the concepts from this notebook. They do not introduce a new C concept.
+
+### 22. Equipment with a Status
+
+**Question:** Create an enum called `EquipmentStatus` with `AVAILABLE`, `BOOKED`, and `BROKEN`. Create a typedef struct called `Equipment` with an integer ID and an `EquipmentStatus` member. Create two equipment variables: ID 101 with status `AVAILABLE`, and ID 102 with status `BROKEN`. Store them in an array and print each ID and status value.
+
+**Expected Program Output:**
+```text
+ID: 101, Status: 0
+ID: 102, Status: 2
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+typedef enum {
+    AVAILABLE,
+    BOOKED,
+    BROKEN
+} EquipmentStatus;
+
+typedef struct {
+    int id;
+    EquipmentStatus status;
+} Equipment;
+
+int main() {
+    Equipment items[] = {
+        {101, AVAILABLE},
+        {102, BROKEN}
+    };
+
+    for (int i = 0; i < 2; i++) {
+        printf("ID: %d, Status: %d\\n",
+               items[i].id,
+               items[i].status);
+    }
+
+    return 0;
+}
+```
+Each array element is an `Equipment` struct. Its status member stores one of the named enum values.
+:::
+
+### 23. Student Records — Final Challenge
+
+**Question:** Create a `Date` struct with day, month, and year. Create a typedef struct called `Student` with a name, age, marks, and a nested `Date` member called `dob`.
+
+Then:
+1. Create two students using struct initialization.
+2. Store both students in an array.
+3. Write a function called `printStudent` that takes one `Student` and prints all its details.
+4. Use a loop to print both students.
+
+**Expected Program Output:**
+```text
+Name: Alice
+Age: 19
+Marks: 88.50
+DOB: 29-10-2005
+---------------------------
+Name: Bob
+Age: 20
+Marks: 91.00
+DOB: 15-06-2004
+---------------------------
+```
+
+::: {.callout-tip collapse="true" title="Show answer"}
+```c
+#include <stdio.h>
+
+struct Date {
+    int day;
+    int month;
+    int year;
+};
+
+typedef struct {
+    char name[50];
+    int age;
+    double marks;
+    struct Date dob;
+} Student;
+
+void printStudent(Student s);
+
+int main() {
+    Student students[] = {
+        {"Alice", 19, 88.5, {29, 10, 2005}},
+        {"Bob", 20, 91.0, {15, 6, 2004}}
+    };
+
+    for (int i = 0; i < 2; i++) {
+        printStudent(students[i]);
+        printf("---------------------------\\n");
+    }
+
+    return 0;
+}
+
+void printStudent(Student s) {
+    printf("Name: %s\\n", s.name);
+    printf("Age: %d\\n", s.age);
+    printf("Marks: %.2f\\n", s.marks);
+    printf("DOB: %02d-%02d-%d\\n",
+           s.dob.day,
+           s.dob.month,
+           s.dob.year);
+}
+```
+This exercise combines struct definitions, typedef, initialization, a nested struct, an array of structs, a function parameter, and a loop. Each part has already appeared in an earlier exercise.
+:::
